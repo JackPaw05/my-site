@@ -9,7 +9,9 @@
     "selfcheck": "node scripts/selfcheck.mjs",
     "try-reasoning": "node scripts/try-reasoning.mjs",
     "try-simulator": "node scripts/try-simulator.mjs",
-    "try-causality": "node scripts/try-casuality.mjs"
+    "try-causality": "node scripts/try-casuality.mjs",
+    "try-capstone": "node scripts/try-capstone.mjs"
+  ,
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.5",

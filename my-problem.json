@@ -1,0 +1,116 @@
+{
+  "probeId": "yours",
+  "type": "capstone-decision",
+  "domain": "inventory",
+  "yours": true,
+  "scenario": {
+    "narrative": "A bakery bakes the same number of artisan loaves every day. Next week (7 days) it will bake either 76 or 89 loaves a day. Each loaf costs $2.00 to bake and sells for $4.50. Loaves left at closing sell for $0.00. The history shows how many loaves customers wanted on each past day. The owner needs at least $1,220 profit next week. She can accept falling short 1 week in 10, but not more often. How many loaves a day should the bakery bake?",
+    "params": {
+      "reader": "the bakery owner",
+      "unit": "dollars of profit",
+      "item": "artisan loaves",
+      "unitCost": 2,
+      "salePrice": 4.5,
+      "salvageValue": 0,
+      "periodName": "week",
+      "periodLength": 7,
+      "periodUnit": "days",
+      "runs": 10000
+    },
+    "decisionRule": "Run the recipe 10,000 times; each run is one possible week. In each run, draw every node once, in order, and work out both options' results. For each option report the typical result (the middle of the runs), the likely range (from the 5% point to the 95% point of the runs), and the chance of falling short (the share of runs below 1,220 dollars of profit). Recommend the option with the higher typical result among the options whose chance of falling short is at most 0.1. Also report how often the recommended option's result is higher than the other's in the same run."
+  },
+  "history": [
+    {
+      "day": 1,
+      "demand": 88
+    },
+    {
+      "day": 2,
+      "demand": 94
+    },
+    {
+      "day": 3,
+      "demand": 76
+    },
+    {
+      "day": 4,
+      "demand": 79
+    },
+    {
+      "day": 5,
+      "demand": 75
+    },
+    {
+      "day": 6,
+      "demand": 82
+    }
+  ],
+  "candidates": [
+    {
+      "id": "qty-76",
+      "label": "76 loaves a day"
+    },
+    {
+      "id": "qty-89",
+      "label": "89 loaves a day"
+    }
+  ],
+  "limit": {
+    "atLeast": 1220,
+    "maxChance": 0.1,
+    "plain": "The owner needs at least $1,220 profit next week. She can accept falling short 1 week in 10."
+  },
+  "dag": {
+    "nodes": [
+      {
+        "id": "avg-demand",
+        "plain": "How many loaves customers want on an average day. Based on 6 past days; more days would narrow it.",
+        "repeat": "once",
+        "draw": {
+          "type": "normal",
+          "mean": 82.3,
+          "sd": 3.02
+        },
+        "basedOn": 6
+      },
+      {
+        "id": "demand",
+        "plain": "How many loaves customers want on one day. Each day varies around the average.",
+        "repeat": "daily",
+        "draw": {
+          "type": "normal",
+          "mean": "avg-demand",
+          "sd": 7.4
+        }
+      },
+      {
+        "id": "profit-qty-76",
+        "plain": "The bakery's profit next week if it bakes 76 loaves a day.",
+        "repeat": "result",
+        "option": "qty-76",
+        "compute": "sum over the 7 days of (4.5 × min(demand, 76) + 0 × max(76 − demand, 0) − 2 × 76)"
+      },
+      {
+        "id": "profit-qty-89",
+        "plain": "The bakery's profit next week if it bakes 89 loaves a day.",
+        "repeat": "result",
+        "option": "qty-89",
+        "compute": "sum over the 7 days of (4.5 × min(demand, 89) + 0 × max(89 − demand, 0) − 2 × 89)"
+      }
+    ],
+    "edges": [
+      [
+        "avg-demand",
+        "demand"
+      ],
+      [
+        "demand",
+        "profit-qty-76"
+      ],
+      [
+        "demand",
+        "profit-qty-89"
+      ]
+    ]
+  }
+}
